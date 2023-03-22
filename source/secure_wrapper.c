@@ -147,7 +147,7 @@ static int fd_ops_addopen(task *task, int fd, const char *restrict path, int fla
 	op->fd = fd;
 	op->oflag = flags;
 	op->mode = mode;
-	strcpy(op->path, path);
+	strcpy(op->path, path); // CID 178401 : Calling risky function (DC.STRING_BUFFER)-False positive
 	if ((op->next = task->fd_ops)) op->next->prev = op;
 	op->prev = 0;
 	task->fd_ops = op;
@@ -395,8 +395,10 @@ static parser_result command_parser(const char *format, va_list *ap) {
 								char arg[MAX_ARG_LEN + 1];
 								_vsnprintf(arg, sizeof(arg), temp, ap);
 								arg[MAX_ARG_LEN] = '\0';
-
-								current_task->argv[n_args++] = strdup(arg);
+								if((current_task->argv[n_args++] = strdup(arg)) == NULL) {
+									v_secure_pclose(fp);
+									FAIL("strdup failed \n");
+                                                                }
 								o = oc = 0;
 							}
 							ungetc(match, fp);
@@ -532,7 +534,8 @@ static parser_result command_parser(const char *format, va_list *ap) {
 			switch (arg_processing) {
 				case NEW_ARG:
 				default:
-					current_task->argv[n_args++] = strdup(arg);
+					if((current_task->argv[n_args++] = strdup(arg))==NULL)
+						FAIL("strdup failed \n");
 					break;
 
 				case INPLACE:
@@ -802,6 +805,7 @@ static task ** v_secure_system_internal(const char *format, va_list *ap) {
 
 int v_secure_system(const char *format, ...) {
 	int ret = -1;
+	pid_t child_pid = 0; // CID 178415 : Branch past initialization (PW.BRANCH_PAST_INITIALIZATION)
 	task **task_list;
 
 	va_list ap;
@@ -814,8 +818,9 @@ int v_secure_system(const char *format, ...) {
 
 	}
 
-	pid_t child_pid = vfork(); // can be a vfork
+	child_pid = vfork(); // can be a vfork
 	if (child_pid == -1) {
+		free_task_list(task_list);
 		FAIL("fork: %s\n", strerror(errno));
 
 	} else if (child_pid == 0) {
@@ -903,6 +908,7 @@ static FILE *v_secure_popen_internal(const char *direction, const char *format, 
 	pid_t child_pid;
 	int pipes[2];
 	int dir = (*direction == 'r') ? 1 : 0;
+	task **task_list = NULL; // CID 178417, CID 178424 : Branch past initialization (PW.BRANCH_PAST_INITIALIZATION)
 
 	if (!pstatus) {
 		FAIL("malloc: %s\n", strerror(errno));
@@ -912,7 +918,7 @@ static FILE *v_secure_popen_internal(const char *direction, const char *format, 
 		FAIL("pipe: %s\n", strerror(errno));
 	}
 
-	task **task_list = v_secure_system_internal(format, ap);
+	task_list = v_secure_system_internal(format, ap);
 	if (!task_list) {
                 close(pipes[0]);
                 close(pipes[1]);

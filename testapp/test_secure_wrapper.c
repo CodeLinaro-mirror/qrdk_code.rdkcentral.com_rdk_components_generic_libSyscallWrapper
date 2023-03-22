@@ -27,10 +27,12 @@ int main(/* int argc, char **argv */) {
 
 	// security checks
 	//v_secure_system("echo -n TESTxx:; echo FAIL >%s || echo PASS", "/dev/null");
-	
+
 	FILE *fp = v_secure_popen("w", "cat");
-	fprintf(fp, "popen write success\n");
-	fclose(fp);
+	if (fp != NULL) { // CID 109143 : Dereference null return value (NULL_RETURNS)
+        	fprintf(fp, "popen write success\n");
+		v_secure_pclose(fp);
+	}
 
 	char buf[1024];
 	memset(buf, 0, sizeof(buf));
