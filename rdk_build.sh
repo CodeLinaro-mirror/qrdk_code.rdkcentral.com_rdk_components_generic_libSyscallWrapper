@@ -51,11 +51,11 @@ export RDK_DIR=$RDK_PROJECT_ROOT_PATH
 #source $RDK_SCRIPTS_PATH/build/build_env.sh
 
 if [ "$XCAM_MODEL" == "SCHC2" ]; then
-        echo "Setting environmental variables and Pre rule makefile for xCam2"
-. ${RDK_PROJECT_ROOT_PATH}/build/components/amba/sdk/setenv2
-elif [ "$XCAM_MODEL" == "SERXW3" ] || [ "$XCAM_MODEL" == "SERICAM2" ] || [ "$XCAM_MODEL" == "XHB1" ] || [ "$XCAM_MODEL" == "XHC3" ]; then
-        echo "Setting environmental variables and Pre rule makefile for xCam/iCam2/DBC"
-. ${RDK_PROJECT_ROOT_PATH}/build/components/sdk/setenv2
+    echo "Setting environmental variables and Pre rule makefile for xCam2"
+    . ${RDK_PROJECT_ROOT_PATH}/build/components/amba/sdk/setenv2
+elif [ "$XCAM_MODEL" == "SERXW3" ] || [ "$XCAM_MODEL" == "SERICAM2" ] || [ "$XCAM_MODEL" == "XHB1" ] || [ "$XCAM_MODEL" == "XHC3" ] || [ "$XCAM_MODEL" == "XHV1" ]; then
+    echo "Setting environmental variables and Pre rule makefile for xCam/iCam2/DBC/XHV1"
+    . ${RDK_PROJECT_ROOT_PATH}/build/components/sdk/setenv2
 else #No Matching platform
     echo "Source environment that include packages for your platform. The environment variables PROJ_PRERULE_MAK_FILE should refer to the platform s PreRule make"
 fi
