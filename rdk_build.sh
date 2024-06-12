@@ -190,6 +190,9 @@ function install()
     else
        make install
     fi
+    if [ -f "source/secure_wrapper.h" ]; then
+        cp -rvf source/secure_wrapper.h $RDK_FSROOT_PATH/usr/include
+    fi
 }
 
 # run the logic
