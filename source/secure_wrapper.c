@@ -949,6 +949,7 @@ static FILE *v_secure_popen_internal(const char *direction, const char *format, 
 		}
 
 		int child_ret = execute_task_list(task_list);
+		free(pstatus);
 
 		_exit(child_ret);
 		/* noreturn */
@@ -961,11 +962,18 @@ static FILE *v_secure_popen_internal(const char *direction, const char *format, 
 	close(pipes[dir]);
 	pstatus->fd = pipes[1 - dir];
 
+	FILE *ret = fdopen(pstatus->fd, direction);
+	if (!ret)
+	{
+		pthread_mutex_unlock(&pstat_lock);
+		FAIL("fdopen failure");
+	}
+
 	pstatus->next = popen_list;
 	popen_list = pstatus;
 	pthread_mutex_unlock(&pstat_lock);
 
-	return fdopen(pstatus->fd, direction);
+	return ret;
 
 fail:
 	if (pstatus) {
