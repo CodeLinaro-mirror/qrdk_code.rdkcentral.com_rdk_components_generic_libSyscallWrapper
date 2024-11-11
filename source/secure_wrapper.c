@@ -997,10 +997,6 @@ FILE *v_secure_popen(const char *direction, const char *format, ...) {
  * Legacy API compatibility
  */
 
-int contains_secure_separator(char *str) {
-	return -1;
-}
-
 int secure_system_call_p(const char *cmd, char *argv[]) {
 	int ret = -1;
 
