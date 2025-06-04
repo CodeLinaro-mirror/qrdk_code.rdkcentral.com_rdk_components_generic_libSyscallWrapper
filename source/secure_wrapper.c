@@ -820,7 +820,9 @@ int v_secure_system(const char *format, ...) {
 
 	child_pid = vfork(); // can be a vfork
 	if (child_pid == -1) {
-		free_task_list(task_list);
+                if(task_list!=NULL){
+		    free_task_list(task_list);
+                }
 		FAIL("fork: %s\n", strerror(errno));
 
 	} else if (child_pid == 0) {
@@ -832,7 +834,9 @@ int v_secure_system(const char *format, ...) {
 		/* noreturn */
 	}
 
-	free_task_list(task_list);
+        if(task_list!=NULL){
+	    free_task_list(task_list);
+        }
 
 	int wstatus;
 	while (waitpid(child_pid, &wstatus, 0) == -1) {
